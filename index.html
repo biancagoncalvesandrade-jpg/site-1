@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cachos Perfeitos</title>
+    <style>
+        /* --- ESTILO (CSS) --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: #fcf8f5; color: #4a3b32; padding-bottom: 60px; overflow-x: hidden; }
+        
+        header { background-color: #dca787; color: white; text-align: center; padding: 30px; }
+        header h1 { margin-bottom: 5px; }
+
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.2s; border: 1px solid #f0e6df; }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(220, 167, 135, 0.3); }
+        .card .icon { font-size: 2rem; margin-bottom: 10px; }
+        .card h3 { color: #8c583c; }
+
+        /* Painel Principal */
+        .painel { margin-top: 30px; background: white; padding: 25px; border-radius: 8px; border-left: 6px solid #dca787; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: none; position: relative; }
+        .painel h2 { color: #ff71e0; margin-bottom: 15px; width: 80%; }
+        .painel ul { padding-left: 20px; }
+        .painel li { margin-bottom: 10px; line-height: 1.5; }
+
+        /* --- SEÇÃO DE MAIS CURTIDAS (RANKING) --- */
+        .ranking-box { margin-top: 40px; background: #fffbf9; padding: 20px; border-radius: 8px; border: 1px dashed #dca787; }
+        .ranking-box h4 { color: #ff7bcc; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+        .ranking-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f3ece8; font-size: 0.95rem; }
+        .ranking-item:last-child { border-bottom: none; }
+
+        /* --- BOTÃO DE CURTIR --- */
+        .btn-like {
+            position: absolute; top: 20px; right: 20px; background: #fff0f0; border: 1px solid #ffccd5;
+            padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: bold;
+            color: #ff4d6d; display: flex; align-items: center; gap: 5px; transition: 0.2s; z-index: 10;
+        }
+        .btn-like:hover { background: #ffccd5; transform: scale(1.05); }
+        .btn-like.curtido { background: #ff4d6d; color: white; border-color: #ff4d6d; }
+
+        /* --- CORAÇÕES FLUTUANTES (ANIMAÇÃO) --- */
+        .floating-heart {
+            position: fixed; color: #ff4d6d; font-size: 24px; pointer-events: none;
+            animation: floatUp 1s ease-out forwards; z-index: 9999;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-120px) scale(1.4); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>✨ Cachos Perfeitos</h1>
+        <p>Dicas rápidas para cuidar da sua curvatura natural</p>
+        <p>POR:HELO</p>
+    </header>
+
+    <main class="container">
+        <!-- Cards de Seleção -->
+        <div class="grid-cards">
+            <div class="card" onclick="verDica('lavagem')">
+                <div class="icon">🧴</div>
+                <h3>Lavagem</h3>
+                <p>Higienizar sem ressecar.</p>
+            </div>
+            <div class="card" onclick="verDica('finalizacao')">
+                <div class="icon">✨</div>
+                <h3>Finalização</h3>
+                <p>Cachos bem definidos.</p>
+            </div>
+            <div class="card" onclick="verDica('noturno')">
+                <div class="icon">💤</div>
+                <h3>Noite</h3>
+                <p>Durma e acorde sem frizz.</p>
+            </div>
+        </div>
+
+        <!-- Painel de Exibição Dinâmica -->
+        <div id="painel" class="painel">
+            <button id="btn-curtir" class="btn-like" onclick="clicouCurtir(event)">
+                ❤️ <span id="contador-likes">0</span>
+            </button>
+            <h2 id="titulo"></h2>
+            <div id="conteudo"></div>
+        </div>
+
+        <!-- Painel de Ranking (Mais Curtidos) -->
+        <div class="ranking-box">
+            <h4>🏆 Dicas Favoritas da Comunidade</h4>
+            <div id="lista-ranking">
+                <!-- Preenchido via JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- --- LÓGICA (JAVASCRIPT) --- -->
+    <script>
+        let categoriaAtual = "";
+
+        const dicas = {
+            lavagem: {
+                nomeSimples: "🧴 Lavagem e Hidratação",
+                titulo: "🧴 Lavagem e Hidratação",
+                texto: "<ul><li>Use shampoo sem sulfato para evitar o ressecamento das pontas.</li><li>Lave o cabelo com água morna ou fria para controlar o frizz.</li><li>Foque na etapa de nutrição com óleos no seu cronograma capilar.</li></ul>"
+            },
+            finalizacao: {
+                nomeSimples: "✨ Finalização e Definição",
+                titulo: "✨ Finalização e Definição",
+                texto: "<ul><li>Aplique o creme de pentear com o cabelo ainda bem molhado.</li><li>Faça fitagem estruturada separando as mechas com os dedos.</li><li>Misture gelatina capilar ao creme para fazer o cacho durar mais dias.</li></ul>"
+            },
+            noturno: {
+                nomeSimples: "💤 Cuidados Noturnos",
+                titulo: "💤 Cuidados Noturnos",
+                texto: "<ul><li>Use touca ou fronha de cetim para evitar o atrito e a quebra dos fios.</li><li>Prenda o cabelo em um coque abacaxi bem alto e folgado antes de dormir.</li><li>Evite dormir com o couro cabeludo ou os fios úmidos.</li></ul>"
+            }
+        };
+
+        function verDica(tipo) {
+            categoriaAtual = tipo;
+            const painel = document.getElementById("painel");
+            
+            document.getElementById("titulo").innerHTML = dicas[tipo].titulo;
+            document.getElementById("conteudo").innerHTML = dicas[tipo].texto;
+            
+            painel.style.display = "block";
+            painel.scrollIntoView({ behavior: 'smooth' });
+
+            atualizarInterfaceLikes();
+        }
+
+        function clicouCurtir(event) {
+            if (!categoriaAtual) return;
+
+            let jaCurtido = localStorage.getItem(`curtido_${categoriaAtual}`) === "true";
+            let totalLikes = parseInt(localStorage.getItem(`likes_${categoriaAtual}`)) || 0;
+
+            if (jaCurtido) {
+                localStorage.setItem(`curtido_${categoriaAtual}`, "false");
+                localStorage.setItem(`likes_${categoriaAtual}`, Math.max(0, totalLikes - 1));
+            } else {
+                localStorage.setItem(`curtido_${categoriaAtual}`, "true");
+                localStorage.setItem(`likes_${categoriaAtual}`, totalLikes + 1);
+                // Dispara efeito de coração apenas se estiver curtindo
+                criarCoracaoFlutuante(event.clientX, event.clientY);
+            }
+
+            atualizarInterfaceLikes();
+            atualizarRanking();
+        }
+
+        function atualizarInterfaceLikes() {
+            const botao = document.getElementById("btn-curtir");
+            const contador = document.getElementById("contador-likes");
+
+            let jaCurtido = localStorage.getItem(`curtido_${categoriaAtual}`) === "true";
+            let totalLikes = parseInt(localStorage.getItem(`likes_${categoriaAtual}`)) || 0;
+
+            contador.innerText = totalLikes;
+
+            if (jaCurtido) {
+                botao.classList.add("curtido");
+            } else {
+                botao.classList.remove("curtido");
+            }
+        }
+
+        // Gera a lista das dicas ordenadas pelas mais curtidas
+        function atualizarRanking() {
+            const lista = document.getElementById("lista-ranking");
+            lista.innerHTML = "";
+
+            // Organiza os dados para ordenação
+            const dadosRanking = Object.keys(dicas).map(chave => {
+                return {
+                    nome: dicas[chave].nomeSimples,
+                    likes: parseInt(localStorage.getItem(`likes_${chave}`)) || 0
+                };
+            });
+
+            // Ordena do maior número de likes para o menor
+            dadosRanking.sort((a, b) => b.likes - a.likes);
+
+            // Renderiza na tela
+            dadosRanking.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "ranking-item";
+                div.innerHTML = `<span>${item.nome}</span> <strong>❤️ ${item.likes}</strong>`;
+                lista.appendChild(div);
+            });
+        }
+
+        // Cria o elemento visual do coração que sobe na tela
+        function criarCoracaoFlutuante(x, y) {
+            for (let i = 0; i < 5; i++) { // Cria 5 coraçõezinhos de uma vez para dar volume
+                const coracao = document.createElement("div");
+                coracao.className = "floating-heart";
+                coracao.innerText = "❤️";
+                
+                // Posição inicial próxima ao clique do mouse
+                coracao.style.left = `${x + (Math.random() * 40 - 20)}px`;
+                coracao.style.top = `${y + (Math.random() * 40 - 20)}px`;
+                
+                // Variação leve no tempo da animação
+                coracao.style.animationDuration = `${0.6 + Math.random() * 0.5}s`;
+
+                document.body.appendChild(coracao);
+
+                // Remove o elemento após terminar a animação para não pesar o navegador
+                setTimeout(() => coracao.remove(), 1000);
+            }
+        }
+
+        // Inicializa o ranking assim que a página abre
+        atualizarRanking();
+    </script>
+</body>
+</html>
+<footer style="background-color: #4a3b32; color: #fcf8f5; text-align: center; padding: 20px; font-size: 0.9rem; margin-top: 40px;">
+    <p>✨ <strong>Cuide das suas curvas!</strong> Até a próxima. 👋</p>
+    <p style="opacity: 0.6; font-size: 0.8rem; margin-top: 5px;">&copy; 2026 Cachos Perfeitos.</p>
+</footer>
